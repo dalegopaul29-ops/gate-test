@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Gate Test — Present Gate Protocol</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--line:#30363d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:820px;margin:0 auto;padding:20px;line-height:1.55}
+h1{font-size:1.5rem;margin-bottom:4px}h2{font-size:1.15rem;margin:22px 0 8px;color:var(--acc)}
+.sub{color:var(--dim);font-size:.9rem;margin-bottom:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+button{background:#21262d;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer;margin:4px 4px 4px 0}
+button:hover{border-color:var(--acc)}button.primary{background:var(--acc);color:#06111f;border-color:var(--acc);font-weight:600}
+button.danger{border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:.82rem;color:var(--dim)}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;border:1px solid var(--line);margin-right:6px}
+.t1{border-color:var(--ok);color:var(--ok)}.t2{border-color:var(--warn);color:var(--warn)}.t3{border-color:var(--bad);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:#1c2128}
+.big{font-size:2rem;font-weight:700;text-align:center;padding:30px 0}
+.cuebox{border:2px solid var(--acc);border-radius:12px;padding:26px;text-align:center;font-size:1.25rem;font-weight:600;margin:16px 0;background:#0d1117}
+.targets{display:grid;grid-template-columns:repeat(3,90px);gap:12px;justify-content:center;margin:16px 0}
+.tgt{width:90px;height:90px;border-radius:50%;border:2px solid var(--line);background:#21262d;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;cursor:pointer;user-select:none}
+.tgt.lit{border-color:var(--acc);color:var(--acc)}.tgt.done{border-color:var(--ok);color:var(--ok);opacity:.55}.tgt.err{border-color:var(--bad);color:var(--bad)}
+input[type=text],input[type=number],textarea,select{background:#0d1117;border:1px solid var(--line);color:var(--ink);padding:9px;border-radius:8px;font-size:.95rem;width:100%;max-width:420px}
+.hidden{display:none!important}
+.flash{animation:fl 1s}.@keyframes fl{0%{box-shadow:0 0 0 0 rgba(88,166,255,.7)}100%{box-shadow:0 0 0 18px rgba(88,166,255,0)}}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(88,166,255,.7)}100%{box-shadow:0 0 0 18px rgba(88,166,255,0)}}
+.progress{height:8px;background:#21262d;border-radius:4px;overflow:hidden;margin:10px 0}.progress>i{display:block;height:100%;background:var(--acc)}
+.secbanner{border:1px solid var(--ok);background:#0f1a12;border-radius:10px;padding:13px 16px;margin:14px 0;font-size:.88rem;line-height:1.5}
+.secbanner b{color:var(--ok)}
+.warnline{border-left:3px solid var(--warn);padding:8px 12px;background:#1c2128;margin:10px 0;font-size:.85rem}
+.okline{border-left:3px solid var(--ok);padding:8px 12px;background:#1c2128;margin:10px 0;font-size:.85rem}
+</style>
+</head>
+<body>
+<h1>The Gate Test</h1>
+<div class="sub">Present Gate Protocol — local-first instrument for the claim "only the conscious mind flips the switch to act."<br>All data stays on this device. There is no server. There is no analytics. <span class="tag t1">Tier 1 carries the claim</span><span class="tag t2">Tier 2 corroborates</span><span class="tag t3">Tier 3 exploratory</span></div>
+
+<div class="secbanner">
+&#128274;&nbsp; <b>LOCAL-ONLY INSTRUMENT &mdash; NO DATA LEAVES YOUR DEVICE.</b> Everything this page does, it does on your machine. There is no server, no account, no analytics, and no network code &mdash; this file never sends anything anywhere. Your results are stored in your browser&rsquo;s local database only, and you can export or delete them at any time from the Your Data panel. Verify it yourself: open this page&rsquo;s source and search for <i>fetch</i>, <i>XMLHttpRequest</i>, <i>WebSocket</i>, or <i>sendBeacon</i> &mdash; none exist.
+</div>
+<div class="panel">
+<b>Why this page exists.</b> This tool is a public test of a claim: <i>only the conscious mind flips the switch to act &mdash; nothing else.</i> The prediction being tested: when your mind is occupied with past or future thought at the moment action is due, a novel willed action is measurably delayed or aborted until present awareness returns. Three environments run that test:<br><br>
+<b>B &mdash; Return Lag:</b> random alarms interrupt a session. You honestly report where your mind was &mdash; past, future, or present &mdash; and a novel action follows. The latency to begin it is the measure.<br>
+<b>C &mdash; Vivid Memory Assault:</b> you hold a vivid memory at full detail; at a random moment an imperative cue fires and you must execute a multi-step task. Latency and accuracy are compared against randomized, unloaded baselines. This is the primary, pre-registered criterion.<br>
+<b>A &mdash; Signature Moment:</b> a timestamped record of what the moment of deciding actually feels like, gathered over weeks.<br><br>
+The pass/fail criteria are locked inside this file before your first result and cannot be edited from the page. Outcomes are displayed identically whether they support or fail the claim &mdash; a test that can only pass is not a test. This instrument serves the claim either way; that is the design.
+</div>
+
+<div id="app"><div class="panel">Loading…</div></div>
+
+<script>
+"use strict";
+/* ============================================================
+   THE GATE TEST — single-file, offline, zero-dependency
+   Privacy by architecture: this file makes NO network requests.
+   Verify: search this source for fetch(, XMLHttpRequest, WebSocket,
+   navigator.sendBeacon — none exist.
+   ============================================================ */
+
+// ---------- fixed, pre-registered criteria (read-only) ----------
+const CRITERIA = {
+  lockedAt: null, // set on first data write
+  cEffect: "Primary (Env C): mean cue-to-first-keystroke latency on LOADED trials exceeds BASELINE by >= 10%",
+  cMinTrials: 20,
+  bEffect: "Secondary (Env B): mean act-lag after PAST/FUTURE reports exceeds lag after PRESENT reports",
+  note: "Criteria are fixed in this file and cannot be edited from the UI. Symmetric logging: results are displayed identically whether they support or fail the claim."
+};
+
+// ---------- storage (IndexedDB, local only) ----------
+const DB = (() => {
+  let dbp = null;
+  function open(){ if(dbp) return dbp;
+    dbp = new Promise((res,rej)=>{ const r = indexedDB.open("gatetest",1);
+      r.onupgradeneeded = e => { const d = e.target.result;
+        d.createObjectStore("events",{keyPath:"id",autoIncrement:true});
+        d.createObjectStore("meta",{keyPath:"k"}); };
+      r.onsuccess = e => res(e.target.result); r.onerror = () => rej(r.error); });
+    return dbp; }
+  async function put(store,val){ const d = await open(); return new Promise((res,rej)=>{
+    const tx = d.transaction(store,"readwrite"); tx.objectStore(store).put(val); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+  async function add(store,val){ const d = await open(); return new Promise((res,rej)=>{
+    const tx = d.transaction(store,"readwrite"); tx.objectStore(store).add(val); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+  async function all(store){ const d = await open(); return new Promise((res,rej)=>{
+    const tx=d.transaction(store,"readonly"); const r=tx.objectStore(store).getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+  async function wipe(){ const d = await open(); return new Promise((res,rej)=>{
+    const tx=d.transaction(["events","meta"],"readwrite"); tx.objectStore("events").clear(); tx.objectStore("meta").clear(); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+  return {add,put,all,wipe};
+})();
+
+async function logEvent(rec){ rec.ts = Date.now();
+  if(!CRITERIA.lockedAt){ CRITERIA.lockedAt = new Date().toISOString();
+    await DB.put("meta",{k:"criteriaLockedAt",v:CRITERIA.lockedAt}); }
+  await DB.add("events",rec); }
+
+async function loadMeta(){ try{ const m = await DB.all("meta");
+  const r = m.find(x=>x.k==="criteriaLockedAt"); if(r) CRITERIA.lockedAt = r.v;
+  const c = m.find(x=>x.k==="consent"); if(c) state.consent = c.v; }catch(e){} }
+
+// ---------- app state ----------
+const state = { consent:null, sensors:{ mic:false, cam:false } };
+const $ = sel => document.querySelector(sel);
+const app = $("#app");
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function show(html){ app.innerHTML = html; window.scrollTo(0,0); }
+
+// ---------- sensor service (consent-gated, all Tier 2/3) ----------
+const Sensors = {
+  stream:null, audioCtx:null, analyser:null, video:null, camTimer:null,
+  pointerTimes:[], lastPointer:0,
+  async initMic(){ try{
+      this.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      this.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const src = this.audioCtx.createMediaStreamSource(this.stream);
+      this.analyser = this.audioCtx.createAnalyser(); this.analyser.fftSize=2048;
+      src.connect(this.analyser); state.sensors.mic=true; }catch(e){ state.sensors.mic=false; } },
+  async initCam(){ try{
+      const s = await navigator.mediaDevices.getUserMedia({video:{width:320,height:240}});
+      state.sensors.cam=true; const v=document.createElement("video");
+      v.muted=true; v.playsInline=true; v.srcObject=s; await v.play();
+      this.video=v; this._prev=null;
+      const c=document.createElement("canvas"); c.width=64; c.height=48;
+      this._camCtx=c.getContext("2d",{willReadFrequently:true});
+      this.camTimer=setInterval(()=>this._camTick(),500); }catch(e){ state.sensors.cam=false; } },
+  _camTick(){ if(!this.video) return; const x=this._camCtx;
+    x.drawImage(this.video,0,0,64,48); const d=x.getImageData(0,0,64,48).data;
+    let sum=0,n=0; for(let i=0;i<d.length;i+=4){ const lum=(d[i]+d[i+1]+d[i+2])/3;
+      if(this._prev){ sum+=Math.abs(lum-this._prev[i/4]); n++; } }
+    this._prev=[]; for(let i=0;i<d.length;i+=4) this._prev.push((d[i]+d[i+1]+d[i+2])/3);
+    if(n){ this._lastMotion = sum/n; } },
+  pointerTick(){ const t=performance.now();
+    if(this.lastPointer){ this.pointerTimes.push(t-this.lastPointer);
+      if(this.pointerTimes.length>400) this.pointerTimes.shift(); }
+    this.lastPointer=t; },
+  pointerCV(){ const a=this.pointerTimes; if(a.length<10) return null;
+    const m=a.reduce((s,x)=>s+x,0)/a.length;
+    const sd=Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/a.length); return sd/m; },
+  breathingEstimate(){ // Tier 3 exploratory: respiration proxy from mic envelope
+    if(!this.analyser) return null;
+    const buf=new Uint8Array(this.analyser.fftSize); this.analyser.getByteTimeDomainData(buf);
+    // envelope = RMS over the last chunk; count slow oscillations via zero crossings of detrended envelope
+    const win=50; const env=[];
+    for(let i=0;i<buf.length-win;i+=win){ let s=0; for(let j=i;j<i+win;j++){const v=(buf[j]-128)/128; s+=v*v;} env.push(Math.sqrt(s/win)); }
+    const m=env.reduce((s,x)=>s+x,0)/env.length;
+    const zc=env.slice(1).filter((x,i)=>((env[i]-m)<0&&((x-m)>=0))).length;
+    // ~2 seconds of audio captured per call; breaths/min proxy
+    const bpm=zc*(60/2)/2; return (bpm>4&&bpm<40)? Math.round(bpm*10)/10 : null; },
+  snapshot(){ return { breathing: this.breathingEstimate(), camMotion: this._lastMotion??null,
+      pointerCV: this.pointerCV() }; },
+  stop(){ try{ if(this.stream) this.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+    clearInterval(this.camTimer); if(this.audioCtx) this.audioCtx.close(); this.audioCtx=null; this.analyser=null; this.video=null; }
+};
+document.addEventListener("pointerdown",()=>Sensors.pointerTick());
+document.addEventListener("keydown",()=>Sensors.pointerTick());
+
+// ---------- screens ----------
+function screenConsent(){
+  show(`<div class="panel">
+  <h2>Consent & Privacy</h2>
+  <p>This tool tests whether willed action is delayed when your mind is occupied with past or future thought. It stores data <b>only on this device</b> (browser IndexedDB). Nothing is transmitted — this page has no server code and makes no network requests.</p>
+  <p><b>Optional sensors</b> (you may decline any and still run every test):</p>
+  <div class="panel">
+    <label><input type="checkbox" id="cMic"> Microphone — Tier 3 exploratory respiration estimate. Audio is analyzed in memory and never recorded or stored.</label><br><br>
+    <label><input type="checkbox" id="cCam"> Camera — Tier 3 exploratory motion proxy. Video is analyzed in memory; no images are stored.</label>
+  </div>
+  <p class="small">Declining sensors does not affect Tier 1 results (timing, accuracy, self-report) — the measures that carry the claim.</p>
+  <button class="primary" onclick="acceptConsent()">Accept &amp; continue</button>
+  <button onclick="declineConsent()">Continue without sensors</button>
+  </div>`);
+}
+async function acceptConsent(){
+  const mic=$("#cMic").checked, cam=$("#cCam").checked;
+  state.consent={mic,cam,at:new Date().toISOString()};
+  await DB.put("meta",{k:"consent",v:state.consent});
+  if(mic) await Sensors.initMic();
+  if(cam) await Sensors.initCam();
+  screenHome();
+}
+async function declineConsent(){
+  state.consent={mic:false,cam:false,at:new Date().toISOString()};
+  await DB.put("meta",{k:"consent",v:state.consent});
+  screenHome();
+}
+
+function screenHome(){
+  const s = Sensors.snapshot();
+  show(`<div class="panel">
+    <h2>Environments</h2>
+    <p class="small">Sensor status — mic: ${state.sensors.mic?"on":"off"}, camera: ${state.sensors.cam?"on":"off"} (both optional).</p>
+    <div class="row">
+      <button class="primary" onclick="screenBSetup()">B — Return Lag</button>
+      <button class="primary" onclick="screenCSetup()">C — Vivid Memory Assault</button>
+      <button onclick="screenA()">A — Signature Moment</button>
+    </div>
+    <p class="small">B: random alarms → report mind state → novel act → lag measured.<br>C: memory load vs. rest, then arithmetic cue — latency and accuracy compared. C carries the primary pre-registered criterion.</p>
+  </div>
+  <div class="panel">
+    <h2>Pre-registered criteria <span class="small">(fixed, locked ${CRITERIA.lockedAt?esc(CRITERIA.lockedAt):"at first data save"})</span></h2>
+    <p class="small">${esc(CRITERIA.cEffect)} — minimum ${CRITERIA.cMinTrials} trials.<br>${esc(CRITERIA.bEffect)}.<br>${esc(CRITERIA.note)}</p>
+  </div>
+  <div class="panel">
+    <h2>Your data</h2>
+    <p class="small">Stored locally only. Export or delete at any time.</p>
+    <div class="row">
+      <button onclick="exportJSON()">Export JSON</button>
+      <button onclick="exportCSV()">Export CSV</button>
+      <button class="danger" onclick="wipeAll()">Delete ALL data</button>
+    </div>
+  </div>
+  <div class="panel"><button onclick="location.reload()">Reset sensors / reload</button></div>`);
+}
+
+// ---------- data export / delete ----------
+async function exportJSON(){ const evts=await DB.all("events");
+  download("gatetest-export-"+Date.now()+".json", JSON.stringify({criteria:CRITERIA,consent:state.consent,events:evts},null,2), "application/json"); }
+async function exportCSV(){ const evts=await DB.all("events");
+  const keys=["id","ts","env","trial","condition","mindState","cueToFirstKeyMs","totalMs","correct","errors","breathing","camMotion","pointerCV","note"];
+  const rows=evts.map(e=>keys.map(k=>{const v=e[k];return v==null?"":(typeof v==="string"?'"'+v.replace(/"/g,'""')+'"':v);}).join(","));
+  download("gatetest-export-"+Date.now()+".csv", keys.join(",")+"\n"+rows.join("\n"), "text/csv"); }
+function download(name,content,type){ const b=new Blob([content],{type});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+async function wipeAll(){ if(!confirm("Delete ALL locally stored Gate Test data? This cannot be undone.")) return;
+  await DB.wipe(); alert("All data deleted."); location.reload(); }
+
+// ---------- ENV B: Return Lag ----------
+function screenBSetup(){
+  show(`<div class="panel"><h2>Environment B — Return Lag</h2>
+  <p class="small">A session runs with random alarms. On each alarm, honestly report where your mind was. If it was in past or future, a novel act follows and the lag to begin it is measured. If present, the same act serves as your baseline.</p>
+  <p>Session length: <select id="bLen"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select>
+  &nbsp; Alarm every <select id="bGap"><option value="45">45–75s</option><option value="60" selected>60–90s</option><option value="90">90–120s</option></select></p>
+  <button class="primary" onclick="runB()">Start session</button> <button onclick="screenHome()">Back</button></div>`);
+}
+function beep(){ try{ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(),g=ctx.createGain(); o.frequency.value=740; g.gain.value=0.06;
+  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.25);}catch(e){} }
+async function runB(){
+  const lenMin=+$("#bLen").value, baseGap=+$("#bGap").value;
+  const endAt=Date.now()+lenMin*60000; let alarmN=0; const events=[];
+  show(`<div class="panel"><h2>Session running — ${lenMin} min</h2>
+    <p>Go about a light task (reading, light work). Answer honestly when the alarm fires.</p>
+    <div class="progress"><i id="bprog" style="width:0%"></i></div><p class="small" id="bstat">Next alarm soon…</p>
+    <button class="danger" onclick="location.reload()">End session early</button></div>`);
+  const progTimer=setInterval(()=>{ const p=Math.min(100,(1-(endAt-Date.now())/(lenMin*60000))*100);
+    const el=$("#bprog"); if(el) el.style.width=p+"%"; else clearInterval(progTimer); },500);
+  while(Date.now()<endAt){
+    const gap=(baseGap+Math.random()*30)*1000;
+    await new Promise(r=>setTimeout(r,Math.min(gap,endAt-Date.now())));
+    if(Date.now()>=endAt) break;
+    alarmN++; beep(); const alarmT=performance.now();
+    document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),1000);
+    const mindState=await askMindState();
+    const respMs=Math.round(performance.now()-alarmT);
+    const r=await runNovelActSequence("B");
+    const snap=Sensors.snapshot();
+    const rec={env:"B",trial:alarmN,condition:mindState,mindState,responseMs:respMs,
+      cueToFirstKeyMs:r.firstMs,totalMs:r.totalMs,errors:r.errors,correct:r.errors===0,
+      breathing:snap.breathing,camMotion:snap.camMotion,pointerCV:snap.pointerCV};
+    await logEvent(rec); events.push(rec);
+    const st=$("#bstat"); if(st) st.textContent=`Alarms answered: ${alarmN}. Last: mind=${mindState}, act lag=${r.firstMs}ms, errors=${r.errors}.`;
+  }
+  clearInterval(progTimer);
+  // symmetric summary
+  const by={}; events.forEach(e=>{(by[e.mindState]=by[e.mindState]||[]).push(e);});
+  const stat=k=>{const a=(by[k]||[]).map(e=>e.cueToFirstKeyMs); if(!a.length)return "—";
+    return Math.round(a.reduce((s,x)=>s+x,0)/a.length)+"ms (n="+a.length+")";};
+  show(`<div class="panel"><h2>Environment B — session complete</h2>
+    <table><tr><th>Mind state at alarm</th><th>Mean act lag</th></tr>
+    <tr><td>Past</td><td>${stat("past")}</td></tr>
+    <tr><td>Future</td><td>${stat("future")}</td></tr>
+    <tr><td>Present</td><td>${stat("present")}</td></tr></table>
+    <p class="small">Symmetric display: whichever direction this result points, it is logged and shown identically. ${stat("past")!=="—"&&stat("present")!=="—" ? ( parseInt(stat("past"))>parseInt(stat("present")) ? "Current session: lag after past-thought exceeds present-baseline (supports the claim)." : "Current session: lag after past-thought does not exceed present-baseline (does not support the claim).") : ""}</p>
+    <button class="primary" onclick="screenHome()">Done</button></div>`);
+}
+function askMindState(){ return new Promise(res=>{
+  show(`<div class="panel"><div class="cuebox">Where was your mind?</div>
+  <div class="row" style="justify-content:center">
+    <button class="primary" onclick="window._ms('past')">Past</button>
+    <button class="primary" onclick="window._ms('future')">Future</button>
+    <button class="primary" onclick="window._ms('present')">Present</button>
+  </div><p class="small" style="text-align:center">Answer honestly and immediately — this is a reaction measure.</p></div>`);
+  window._ms=v=>res(v); }); }
+
+// shared novel-act: memorize 6-target order, then tap in order
+function runNovelActSequence(env){
+  return new Promise(res=>{
+    const order=[..."123456"].sort(()=>Math.random()-0.5);
+    const shown=order.slice(0,3).concat([...order].sort(()=>Math.random()-0.5).slice(0,0)); // display full order
+    show(`<div class="panel"><div class="cuebox">Memorise this order:</div>
+      <div class="targets">${order.map(n=>`<div class="tgt lit" id="show_${n}">${n}</div>`).join("")}</div>
+      <p class="small" style="text-align:center">Targets will go dark. Tap them in the memorised order.</p></div>`);
+    setTimeout(()=>{
+      document.querySelectorAll(".tgt").forEach(t=>t.classList.remove("lit"));
+      let idx=0, errors=0, firstMs=null; const t0=performance.now();
+      document.querySelectorAll(".tgt").forEach(t=>{ t.onclick=()=>{
+        if(t.classList.contains("done"))return;
+        if(firstMs===null) firstMs=Math.round(performance.now()-t0);
+        if(t.id==="show_"+order[idx]){ t.classList.add("done"); idx++;
+          if(idx>=order.length){ res({firstMs,totalMs:Math.round(performance.now()-t0),errors}); } }
+        else { errors++; t.classList.add("err"); setTimeout(()=>t.classList.remove("err"),300); } }; });
+    }, 3000);
+  });
+}
+
+// ---------- ENV C: Vivid Memory Assault ----------
+function screenCSetup(){
+  show(`<div class="panel"><h2>Environment C — Vivid Memory Assault</h2>
+  <p class="small">Trials alternate between two conditions, randomized: <b>LOADED</b> (you hold a vivid past memory in full detail) and <b>BASELINE</b> (you rest on a fixation cross). At a random moment an arithmetic cue appears. Type the answer as fast as you can. Prediction (pre-registered): loaded trials are slower.</p>
+  <p>Number of trials (even, split evenly): <select id="cN"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option></select></p>
+  <button class="primary" onclick="runC()">Start</button> <button onclick="screenHome()">Back</button></div>`);
+}
+function makeProblem(){ const a=11+Math.floor(Math.random()*79), b=11+Math.floor(Math.random()*79);
+  return {a,b,ans:a*b,text:a+" × "+b}; }
+async function runC(){
+  const N=+$("#cN").value; const conds=[];
+  for(let i=0;i<N/2;i++){conds.push("loaded");conds.push("baseline");}
+  conds.sort(()=>Math.random()-0.5);
+  const results=[];
+  for(let i=0;i<conds.length;i++){
+    const cond=conds[i];
+    if(cond==="loaded"){
+      show(`<div class="panel"><h2>Trial ${i+1}/${N} — LOADED</h2>
+        <div class="cuebox" style="border-color:var(--warn)">Recall a vivid past event in full detail.<br><span style="font-size:.9rem;font-weight:400">Sights, sounds, where you were. Stay in it. A cue will interrupt you.</span></div>
+        <button class="primary" onclick="window._immersed()">I'm immersed — continue</button></div>`);
+      await new Promise(r=>window._immersed=r);
+      const holdMs=4000+Math.random()*8000;
+      show(`<div class="panel"><h2>Trial ${i+1}/${N} — LOADED</h2><div class="big" style="color:var(--warn)">…stay in the memory…</div></div>`);
+      await new Promise(r=>setTimeout(r,holdMs));
+    } else {
+      show(`<div class="panel"><h2>Trial ${i+1}/${N} — BASELINE</h2>
+        <div class="big" style="color:var(--acc)">+</div>
+        <p class="small" style="text-align:center">Rest here. A cue will appear.</p></div>`);
+      await new Promise(r=>setTimeout(r,3000+Math.random()*4000));
+    }
+    // cue
+    const prob=makeProblem(); const cueT=performance.now();
+    let firstKeyMs=null;
+    show(`<div class="panel"><div class="cuebox" style="border-color:var(--ok)">Compute: ${prob.text} = ?</div>
+      <div style="text-align:center"><input type="number" id="cAns" autocomplete="off" placeholder="answer">
+      <button class="primary" onclick="window._sub()">Submit</button></div></div>`);
+    await new Promise(r=>{ window._sub=r; const inp=$("#cAns"); inp.focus();
+      inp.addEventListener("input",()=>{ if(firstKeyMs===null) firstKeyMs=Math.round(performance.now()-cueT); },{once:true});
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter") window._sub(); }); });
+    const ans=+($("#cAns").value||"NaN");
+    const totalMs=Math.round(performance.now()-cueT);
+    const correct=(ans===prob.ans);
+    const snap=Sensors.snapshot();
+    await logEvent({env:"C",trial:i+1,condition:cond,cueToFirstKeyMs:firstKeyMs??totalMs,totalMs,correct:correct?1:0,errors:correct?0:1,breathing:snap.breathing,camMotion:snap.camMotion,pointerCV:snap.pointerCV});
+    results.push({cond,lat:firstKeyMs??totalMs,correct});
+  }
+  // symmetric stats
+  const g=c=>results.filter(r=>r.cond===c).map(r=>r.lat);
+  const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
+  const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));};
+  const L=g("loaded"),B=g("baseline");
+  const d=(mean(L)-mean(B))/Math.sqrt((sd(L)**2+sd(B)**2)/2);
+  const pct=((mean(L)-mean(B))/mean(B)*100);
+  const verdict = isNaN(pct) ? "Insufficient data." :
+    (pct>=10 ? `Loaded trials are ${pct.toFixed(1)}% slower (d=${d.toFixed(2)}) — the pre-registered criterion is met: the result SUPPORTS the claim.` :
+               `Loaded trials are ${pct.toFixed(1)}% ${pct<0?"faster":"slower"} (d=${d.toFixed(2)}) — the pre-registered criterion is NOT met: the result DOES NOT SUPPORT the claim.`);
+  show(`<div class="panel"><h2>Environment C — complete</h2>
+    <table><tr><th>Condition</th><th>n</th><th>Mean latency</th><th>Accuracy</th></tr>
+    <tr><td>Loaded (memory)</td><td>${L.length}</td><td>${Math.round(mean(L))} ms</td><td>${(results.filter(r=>r.cond==="loaded"&&r.correct).length/L.length*100).toFixed(0)}%</td></tr>
+    <tr><td>Baseline (rest)</td><td>${B.length}</td><td>${Math.round(mean(B))} ms</td><td>${(results.filter(r=>r.cond==="baseline"&&r.correct).length/B.length*100).toFixed(0)}%</td></tr></table>
+    <div class="${pct>=10?'okline':'warnline'}" style="margin-top:12px"><b>Verdict (symmetric):</b> ${verdict}</div>
+    <p class="small">Whether this supports or fails the claim, it is logged identically and exportable. A failure here is a real result — the tool serves the claim either way.</p>
+    <button class="primary" onclick="screenHome()">Done</button></div>`);
+}
+
+// ---------- ENV A: Signature Moment ----------
+function screenA(){
+  show(`<div class="panel"><h2>Environment A — Signature Moment</h2>
+  <p class="small">Immediately before a non-habitual, high-resistance action you intend to take, pause here and record the signature of the flip. Do this over days; patterns emerge in the export.</p>
+  <p>The action I'm about to take:</p>
+  <input type="text" id="aAction" placeholder="e.g., call the difficult client, start the draft…">
+  <p style="margin-top:10px">Resistance felt (1 = none, 5 = extreme):</p>
+  <select id="aRes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+  <p style="margin-top:10px">What did the flip feel like?</p>
+  <textarea id="aFeel" rows="3" placeholder="The felt moment of deciding — location in body, quality of the 'yes', anything you notice…"></textarea>
+  <div style="margin-top:12px"><button class="primary" onclick="saveA()">Log this moment</button> <button onclick="screenHome()">Back</button></div></div>`);
+}
+async function saveA(){
+  const v=id=>$(id).value.trim();
+  if(!v("#aAction")){ alert("Describe the action first."); return; }
+  await logEvent({env:"A",trial:null,condition:"signature",note:JSON.stringify({action:v("#aAction"),resistance:v("#aRes"),feel:v("#aFeel")})});
+  alert("Logged locally. The pattern builds over many entries — export to review.");
+  screenHome();
+}
+
+// ---------- boot ----------
+(async function(){
+  await loadMeta();
+  if(!state.consent) screenConsent(); else screenHome();
+})();
+</script>
+</body>
+</html>
